@@ -1,5 +1,7 @@
 package com.example.demo;
 
+import java.time.LocalDate;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,19 +18,33 @@ public class MainController {
     private UserRepository userRepository;
 
     @PostMapping(path = "/add") // Map ONLY POST Requests
-    public @ResponseBody String addNewUser(@RequestParam String name, @RequestParam String email) {
+    public @ResponseBody String addNewUser(
+            @RequestParam String licence,
+            @RequestParam String nom,
+            @RequestParam String prenom,
+            @RequestParam LocalDate dateNaissance,
+            @RequestParam int taille,
+            @RequestParam float poids,
+            @RequestParam Status status,
+            @RequestParam PositionPreferee positionPreferee) {
         // @ResponseBody means the returned String is the response, not a view name
         // @RequestParam means it is a parameter from the GET or POST request
 
-        User n = new User();
-        n.setName(name);
-        n.setEmail(email);
+        Joueur n = new Joueur();
+        n.setLicence(licence);
+        n.setNom(nom);
+        n.setPrenom(prenom);
+        n.setDateNaissance(dateNaissance);
+        n.setTaille(taille);
+        n.setPoids(poids);
+        n.setStatus(status);
+        n.setPositionPreferee(positionPreferee);
         userRepository.save(n);
         return "Saved";
     }
 
     @GetMapping(path = "/all")
-    public @ResponseBody Iterable<User> getAllUsers() {
+    public @ResponseBody Iterable<Joueur> getAllJoueurs() {
         // This returns a JSON or XML with the users
         return userRepository.findAll();
     }
