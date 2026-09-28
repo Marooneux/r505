@@ -11,9 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.iut_tlse3.r505.dao.RencontreDAO;
-import com.iut_tlse3.r505.model.Joueur;
 import com.iut_tlse3.r505.model.Rencontre;
-import com.iut_tlse3.r505.model.enums.PositionPreferee;
 import com.iut_tlse3.r505.model.enums.Resultat;
 
 @Controller // This means that this class is a Controller
@@ -81,4 +79,11 @@ public class RencontreController {
         rencontreDao.save(r);
         return "Updated";
     }
+
+    @GetMapping(path = "/deleteById")
+    public @ResponseBody Object deleteRencontreById(int id) {
+        rencontreDao.deleteById(id);
+        return "Deleted";
+    }
+    
 }
