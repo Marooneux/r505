@@ -31,16 +31,16 @@ public class JoueurDAO {
         // @ResponseBody means the returned String is the response, not a view name
         // @RequestParam means it is a parameter from the GET or POST request
 
-        Joueur n = new Joueur();
-        n.setLicence(licence);
-        n.setNom(nom);
-        n.setPrenom(prenom);
-        n.setDateNaissance(dateNaissance);
-        n.setTaille(taille);
-        n.setPoids(poids);
-        n.setStatus(status);
-        n.setPositionPreferee(positionPreferee);
-        userRepository.save(n);
+        Joueur j = new Joueur();
+        j.setLicence(licence);
+        j.setNom(nom);
+        j.setPrenom(prenom);
+        j.setDateNaissance(dateNaissance);
+        j.setTaille(taille);
+        j.setPoids(poids);
+        j.setStatus(status);
+        j.setPositionPreferee(positionPreferee);
+        userRepository.save(j);
         return "Saved";
     }
 
@@ -53,6 +53,33 @@ public class JoueurDAO {
     @GetMapping(path = "/findById")
     public @ResponseBody Optional<Joueur> getJoueurById(int id) {
         return userRepository.findById(id);
+    }
+
+    @PostMapping(path = "/update")
+    public @ResponseBody String updateJoueur(
+        @RequestParam int id,
+        @RequestParam(required = false) String licence,
+        @RequestParam(required = false) String nom,
+        @RequestParam(required = false) String prenom,
+        @RequestParam(required = false) LocalDate dateNaissance,
+        @RequestParam(required = false) Integer taille,
+        @RequestParam(required = false) Float poids,
+        @RequestParam(required = false) Status status,
+        @RequestParam(required = false) PositionPreferee positionPreferee) {
+
+        Optional<Joueur> joueur = userRepository.findById(id);
+        Joueur j = joueur.get();
+        
+        if (licence != null) j.setLicence(licence);
+        if (nom != null) j.setNom(nom);
+        if (prenom != null) j.setPrenom(prenom);
+        if (dateNaissance != null) j.setDateNaissance(dateNaissance);
+        if (taille != null) j.setTaille(taille);
+        if (poids != null) j.setPoids(poids);
+        if (status != null) j.setStatus(status);
+        if (positionPreferee != null) j.setPositionPreferee(positionPreferee);
+        userRepository.save(j);
+        return "Updated";
     }
 
     @GetMapping(path = "/deleteById")
