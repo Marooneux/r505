@@ -11,7 +11,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.iut_tlse3.r505.dao.RencontreDAO;
+import com.iut_tlse3.r505.model.Joueur;
 import com.iut_tlse3.r505.model.Rencontre;
+import com.iut_tlse3.r505.model.enums.PositionPreferee;
+import com.iut_tlse3.r505.model.enums.Resultat;
 
 @Controller // This means that this class is a Controller
 @RequestMapping(path = "/rencontres") // This means URL's start with /demo (after Application path)
@@ -51,5 +54,31 @@ public class RencontreController {
     @GetMapping(path = "/findById")
     public @ResponseBody Optional<Rencontre> getJoueurById(int id) {
         return rencontreDao.findById(id);
+    }
+
+    @PostMapping(path = "/update")
+    public @ResponseBody String updateRencontre(
+        @RequestParam int id,
+        @RequestParam(required = false) LocalDate dateRencontre,
+        @RequestParam(required = false) String nomEquipeAdverse,
+        @RequestParam(required = false) Boolean domicile,
+        @RequestParam(required = false) String lieuRencontre,
+        @RequestParam(required = false) Resultat resultat) {
+
+        Optional<Rencontre> rencontre = rencontreDao.findById(id);
+        Rencontre r = rencontre.get();
+
+        if (dateRencontre != null)
+            r.setdateRencontre(dateRencontre);
+        if (nomEquipeAdverse != null)
+            r.setNomEquipeAdverse(nomEquipeAdverse);
+        if (domicile != null)
+            r.setDomicile(domicile);
+        if (lieuRencontre != null)
+            r.setlieuRencontre(lieuRencontre);
+        if (resultat != null)
+            r.setResultat(resultat);
+        rencontreDao.save(r);
+        return "Updated";
     }
 }
