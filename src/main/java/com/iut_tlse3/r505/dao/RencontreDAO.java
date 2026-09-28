@@ -1,0 +1,12 @@
+package com.iut_tlse3.r505.dao;
+
+import org.springframework.data.repository.CrudRepository;
+
+import com.iut_tlse3.r505.model.Rencontre;
+
+// This will be AUTO IMPLEMENTED by Spring into a Bean called userRepository
+// CRUD refers Create, Read, Update, Delete
+
+public interface RencontreDAO extends CrudRepository<Rencontre, Integer> {
+
+}

@@ -7,62 +7,72 @@ import org.jspecify.annotations.Nullable;
 import com.iut_tlse3.r505.model.enums.Resultat;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 
 @Entity // This tells Hibernate to make a table out of this class
-public class Match {
+public class Rencontre {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private @Nullable Integer id;
 
-    private LocalDate dateMatch;
+    private LocalDate dateRencontre;
     private String nomEquipeAdverse;
     private Boolean domicile;
+    private String lieuRencontre;
+
+    @Enumerated(EnumType.STRING)
     private Resultat resultat;
-    private String lieuMatch;
 
-
-    
     public Integer getId() {
         return id;
     }
+
     public void setId(Integer id) {
         this.id = id;
     }
-    public LocalDate getDateMatch() {
-        return dateMatch;
+
+    public LocalDate getdateRencontre() {
+        return dateRencontre;
     }
-    public void setDateMatch(LocalDate dateMatch) {
-        this.dateMatch = dateMatch;
+
+    public void setdateRencontre(LocalDate dateRencontre) {
+        this.dateRencontre = dateRencontre;
     }
+
     public String getNomEquipeAdverse() {
         return nomEquipeAdverse;
     }
+
     public void setNomEquipeAdverse(String nomEquipeAdverse) {
         this.nomEquipeAdverse = nomEquipeAdverse;
     }
+
     public Boolean getDomicile() {
         return domicile;
     }
+
     public void setDomicile(Boolean domicile) {
         this.domicile = domicile;
     }
+
     public Resultat getResultat() {
         return resultat;
     }
+
     public void setResultat(Resultat resultat) {
         this.resultat = resultat;
     }
-    public String getLieuMatch() {
-        return lieuMatch;
+
+    public String getlieuRencontre() {
+        return lieuRencontre;
     }
-    public void setLieuMatch(String lieuMatch) {
-        this.lieuMatch = lieuMatch;
+
+    public void setlieuRencontre(String lieuRencontre) {
+        this.lieuRencontre = lieuRencontre;
     }
-    
 
 }
