@@ -1,10 +1,12 @@
-package com.example.demo;
+package com.iut_tlse3.r505.dao;
 
 import org.springframework.data.repository.CrudRepository;
+
+import com.iut_tlse3.r505.model.Joueur;
 
 // This will be AUTO IMPLEMENTED by Spring into a Bean called userRepository
 // CRUD refers Create, Read, Update, Delete
 
-public interface UserRepository extends CrudRepository<Joueur, Integer> {
+public interface JoueurDAO extends CrudRepository<Joueur, Integer> {
 
 }
