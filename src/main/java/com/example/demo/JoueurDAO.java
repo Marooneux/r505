@@ -1,6 +1,7 @@
 package com.example.demo;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -49,5 +50,14 @@ public class JoueurDAO {
         return userRepository.findAll();
     }
 
-    
+    @GetMapping(path = "/findById")
+    public @ResponseBody Optional<Joueur> getJoueurById(int id) {
+        return userRepository.findById(id);
+    }
+
+    @GetMapping(path = "/deleteById")
+    public @ResponseBody Object deleteJoueurById(int id) {
+        userRepository.deleteById(id);
+        return "Deleted";
+    }
 }
