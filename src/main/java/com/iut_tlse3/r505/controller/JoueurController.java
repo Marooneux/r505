@@ -65,15 +65,15 @@ public class JoueurController {
 
     @PostMapping(path = "/update")
     public @ResponseBody String updateJoueur(
-            @RequestParam int id,
-            @RequestParam(required = false) String licence,
-            @RequestParam(required = false) String nom,
-            @RequestParam(required = false) String prenom,
-            @RequestParam(required = false) LocalDate dateNaissance,
-            @RequestParam(required = false) Integer taille,
-            @RequestParam(required = false) Float poids,
-            @RequestParam(required = false) Status status,
-            @RequestParam(required = false) PositionPreferee positionPreferee) {
+        @RequestParam int id,
+        @RequestParam(required = false) String licence,
+        @RequestParam(required = false) String nom,
+        @RequestParam(required = false) String prenom,
+        @RequestParam(required = false) LocalDate dateNaissance,
+        @RequestParam(required = false) Integer taille,
+        @RequestParam(required = false) Float poids,
+        @RequestParam(required = false) Status status,
+        @RequestParam(required = false) PositionPreferee positionPreferee) {
 
         Optional<Joueur> joueur = joueurDao.findById(id);
         Joueur j = joueur.get();
