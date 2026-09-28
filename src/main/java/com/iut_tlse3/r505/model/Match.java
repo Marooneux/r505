@@ -1,8 +1,10 @@
-package com.example.demo;
+package com.iut_tlse3.r505.model;
 
 import java.time.LocalDate;
 
 import org.jspecify.annotations.Nullable;
+
+import com.iut_tlse3.r505.model.enums.Resultat;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

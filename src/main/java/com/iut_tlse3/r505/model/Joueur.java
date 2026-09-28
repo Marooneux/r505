@@ -1,8 +1,11 @@
-package com.example.demo;
+package com.iut_tlse3.r505.model;
 
 import java.time.LocalDate;
 
 import org.jspecify.annotations.Nullable;
+
+import com.iut_tlse3.r505.model.enums.PositionPreferee;
+import com.iut_tlse3.r505.model.enums.Status;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
