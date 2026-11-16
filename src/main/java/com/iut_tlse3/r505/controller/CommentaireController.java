@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.iut_tlse3.r505.model.Commentaire;
+import com.iut_tlse3.r505.model.Rencontre;
 import com.iut_tlse3.r505.repository.CommentaireRepository;
 
 @Controller // This means that this class is a Controller
@@ -23,7 +24,7 @@ public class CommentaireController {
     CommentaireController(CommentaireRepository commentaireRepository) {
         this.commentaireRepository = commentaireRepository;
     }
-    
+
     @PostMapping(path = "/add") // Map ONLY POST Requests
     public @ResponseBody String addNewUser(
             @RequestParam String contenu,
@@ -37,4 +38,11 @@ public class CommentaireController {
         commentaireRepository.save(m);
         return "Saved";
     }
+
+    @GetMapping(path = "/all")
+    public @ResponseBody Iterable<Commentaire> getAllCommentaires() {
+        // This returns a JSON or XML with the users
+        return commentaireRepository.findAll();
+    }
+
 }
