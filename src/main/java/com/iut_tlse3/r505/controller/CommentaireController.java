@@ -68,4 +68,10 @@ public class CommentaireController {
         commentaireRepository.save(c);
         return "Updated";
     }
+
+    @GetMapping(path = "/deleteById")
+    public @ResponseBody Object deleteCommentaireById(int id) {
+        commentaireRepository.deleteById(id);
+        return "Deleted";
+    }
 }
