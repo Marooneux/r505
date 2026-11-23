@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.iut_tlse3.r505.model.Commentaire;
-import com.iut_tlse3.r505.model.Rencontre;
+import com.iut_tlse3.r505.model.Joueur;
 import com.iut_tlse3.r505.repository.CommentaireRepository;
 
 @Controller // This means that this class is a Controller
@@ -45,4 +45,8 @@ public class CommentaireController {
         return commentaireRepository.findAll();
     }
 
+    @GetMapping(path = "/findById")
+    public @ResponseBody Optional<Commentaire> getCommentaireById(int id) {
+        return commentaireRepository.findById(id);
+    }
 }
