@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.iut_tlse3.r505.model.Commentaire;
 import com.iut_tlse3.r505.model.Joueur;
+import com.iut_tlse3.r505.model.Rencontre;
+import com.iut_tlse3.r505.model.enums.Resultat;
 import com.iut_tlse3.r505.repository.CommentaireRepository;
 
 @Controller // This means that this class is a Controller
@@ -48,5 +50,22 @@ public class CommentaireController {
     @GetMapping(path = "/findById")
     public @ResponseBody Optional<Commentaire> getCommentaireById(int id) {
         return commentaireRepository.findById(id);
+    }
+
+    @PostMapping(path = "/update")
+    public @ResponseBody String updateCommentaire(
+        @RequestParam int id,
+        @RequestParam(required = false) String contenu,
+        @RequestParam(required = false) LocalDate date) {
+
+        Optional<Commentaire> commentaire = commentaireRepository.findById(id);
+        Commentaire c = commentaire.get();
+
+        if (contenu != null)
+            c.setContenu(contenu);
+        if (date != null)
+            c.setDate(date);
+        commentaireRepository.save(c);
+        return "Updated";
     }
 }
