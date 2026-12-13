@@ -1,0 +1,56 @@
+package com.iut_tlse3.r505.controller;
+
+import java.util.Optional;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import com.iut_tlse3.r505.model.Joueur;
+import com.iut_tlse3.r505.model.Participation;
+import com.iut_tlse3.r505.model.Rencontre;
+import com.iut_tlse3.r505.model.enums.PositionPreferee;
+import com.iut_tlse3.r505.repository.JoueurRepository;
+import com.iut_tlse3.r505.repository.ParticipationRepository;
+import com.iut_tlse3.r505.repository.RencontreRepository;
+
+@Controller // This means that this class is a Controller
+@RequestMapping(path = "/participations")
+public class ParticipationController {
+    private final ParticipationRepository participationRepository;
+    private final JoueurRepository joueurRepository;
+    private final RencontreRepository rencontreRepository;
+
+    ParticipationController(ParticipationRepository participationRepository, JoueurRepository joueurRepository,
+            RencontreRepository rencontreRepository) {
+        this.participationRepository = participationRepository;
+        this.joueurRepository = joueurRepository;
+        this.rencontreRepository = rencontreRepository;
+    }
+
+    @PostMapping(path = "/add") // Map ONLY POST Requests
+    public @ResponseBody String addNewParticipation(
+            @RequestParam int joueurId,
+            @RequestParam int rencontreId,
+            @RequestParam Boolean titulaire,
+            @RequestParam PositionPreferee poste) {
+
+        Optional<Joueur> joueur = joueurRepository.findById(joueurId);
+        if (joueur.isEmpty())
+            return "Joueur introuvable";
+
+        Optional<Rencontre> rencontre = rencontreRepository.findById(rencontreId);
+        if (rencontre.isEmpty())
+            return "Rencontre introuvable";
+
+        Participation p = new Participation();
+        p.setJoueur(joueur.get());
+        p.setRencontre(rencontre.get());
+        p.setTitulaire(titulaire);
+        p.setPoste(poste);
+        participationRepository.save(p);
+        return "Saved";
+    }
+}
