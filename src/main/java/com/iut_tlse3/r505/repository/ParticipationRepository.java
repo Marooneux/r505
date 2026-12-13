@@ -9,4 +9,6 @@ import com.iut_tlse3.r505.model.Participation;
 
 public interface ParticipationRepository extends CrudRepository<Participation, Integer> {
 
+    // Requête générée par Spring à partir du nom de la méthode
+    Iterable<Participation> findByRencontreId(Integer rencontreId);
 }

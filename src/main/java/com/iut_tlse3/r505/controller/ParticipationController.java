@@ -3,6 +3,7 @@ package com.iut_tlse3.r505.controller;
 import java.util.Optional;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -52,5 +53,11 @@ public class ParticipationController {
         p.setPoste(poste);
         participationRepository.save(p);
         return "Saved";
+    }
+
+    // Feuille de match d'une rencontre
+    @GetMapping(path = "/findByRencontre")
+    public @ResponseBody Iterable<Participation> getParticipationsByRencontre(@RequestParam int rencontreId) {
+        return participationRepository.findByRencontreId(rencontreId);
     }
 }
