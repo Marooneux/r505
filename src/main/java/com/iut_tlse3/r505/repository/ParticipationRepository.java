@@ -11,4 +11,6 @@ public interface ParticipationRepository extends CrudRepository<Participation, I
 
     // Requête générée par Spring à partir du nom de la méthode
     Iterable<Participation> findByRencontreId(Integer rencontreId);
+
+    Iterable<Participation> findByJoueurId(Integer joueurId);
 }
