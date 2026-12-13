@@ -9,4 +9,6 @@ import com.iut_tlse3.r505.model.Commentaire;
 
 public interface CommentaireRepository extends CrudRepository<Commentaire, Integer> {
 
+    // Requête générée par Spring à partir du nom de la méthode
+    Iterable<Commentaire> findByJoueurId(Integer joueurId);
 }
