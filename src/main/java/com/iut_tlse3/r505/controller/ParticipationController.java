@@ -60,4 +60,26 @@ public class ParticipationController {
     public @ResponseBody Iterable<Participation> getParticipationsByRencontre(@RequestParam int rencontreId) {
         return participationRepository.findByRencontreId(rencontreId);
     }
+
+    @PostMapping(path = "/update")
+    public @ResponseBody String updateParticipation(
+        @RequestParam int id,
+        @RequestParam(required = false) Boolean titulaire,
+        @RequestParam(required = false) PositionPreferee poste,
+        @RequestParam(required = false) Integer note) {
+
+        Optional<Participation> participation = participationRepository.findById(id);
+        if (participation.isEmpty())
+            return "Participation introuvable";
+        Participation p = participation.get();
+
+        if (titulaire != null)
+            p.setTitulaire(titulaire);
+        if (poste != null)
+            p.setPoste(poste);
+        if (note != null)
+            p.setNote(note);
+        participationRepository.save(p);
+        return "Updated";
+    }
 }
