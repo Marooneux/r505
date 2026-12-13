@@ -61,6 +61,11 @@ public class CommentaireController {
         return commentaireRepository.findById(id);
     }
 
+    @GetMapping(path = "/findByJoueur")
+    public @ResponseBody Iterable<Commentaire> getCommentairesByJoueur(@RequestParam int joueurId) {
+        return commentaireRepository.findByJoueurId(joueurId);
+    }
+
     @PostMapping(path = "/update")
     public @ResponseBody String updateCommentaire(
         @RequestParam int id,
