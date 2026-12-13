@@ -82,4 +82,10 @@ public class ParticipationController {
         participationRepository.save(p);
         return "Updated";
     }
+
+    @GetMapping(path = "/deleteById")
+    public @ResponseBody Object deleteParticipationById(@RequestParam int id) {
+        participationRepository.deleteById(id);
+        return "Deleted";
+    }
 }
