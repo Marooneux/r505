@@ -13,4 +13,6 @@ public interface ParticipationRepository extends CrudRepository<Participation, I
     Iterable<Participation> findByRencontreId(Integer rencontreId);
 
     Iterable<Participation> findByJoueurId(Integer joueurId);
+
+    boolean existsByJoueurIdAndRencontreId(Integer joueurId, Integer rencontreId);
 }
