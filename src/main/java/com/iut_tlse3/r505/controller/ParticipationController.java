@@ -49,6 +49,9 @@ public class ParticipationController {
         if (rencontre.isEmpty())
             return "Rencontre introuvable";
 
+        if (participationRepository.existsByJoueurIdAndRencontreId(joueurId, rencontreId))
+            return "Joueur déjà sur la feuille de match";
+
         Participation p = new Participation();
         p.setJoueur(joueur.get());
         p.setRencontre(rencontre.get());
