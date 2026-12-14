@@ -46,6 +46,9 @@ public class JoueurController {
         // @ResponseBody means the returned String is the response, not a view name
         // @RequestParam means it is a parameter from the GET or POST request
 
+        if (joueurRepository.existsByLicence(licence))
+            return "Licence déjà utilisée";
+
         Joueur j = new Joueur();
         j.setLicence(licence);
         j.setNom(nom);
@@ -102,6 +105,10 @@ public class JoueurController {
         if (joueur.isEmpty())
             return "Joueur introuvable";
         Joueur j = joueur.get();
+
+        // Nouvelle licence : elle ne doit pas déjà appartenir à un autre joueur
+        if (licence != null && !licence.equals(j.getLicence()) && joueurRepository.existsByLicence(licence))
+            return "Licence déjà utilisée";
 
         if (licence != null)
             j.setLicence(licence);

@@ -9,4 +9,5 @@ import com.iut_tlse3.r505.model.Joueur;
 
 public interface JoueurRepository extends CrudRepository<Joueur, Integer> {
 
+    boolean existsByLicence(String licence);
 }
