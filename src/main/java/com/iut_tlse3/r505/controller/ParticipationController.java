@@ -13,6 +13,7 @@ import com.iut_tlse3.r505.model.Joueur;
 import com.iut_tlse3.r505.model.Participation;
 import com.iut_tlse3.r505.model.Rencontre;
 import com.iut_tlse3.r505.model.enums.PositionPreferee;
+import com.iut_tlse3.r505.model.enums.Status;
 import com.iut_tlse3.r505.repository.JoueurRepository;
 import com.iut_tlse3.r505.repository.ParticipationRepository;
 import com.iut_tlse3.r505.repository.RencontreRepository;
@@ -41,6 +42,8 @@ public class ParticipationController {
         Optional<Joueur> joueur = joueurRepository.findById(joueurId);
         if (joueur.isEmpty())
             return "Joueur introuvable";
+        if (joueur.get().getStatus() != Status.ACTIF)
+            return "Joueur non actif";
 
         Optional<Rencontre> rencontre = rencontreRepository.findById(rencontreId);
         if (rencontre.isEmpty())
