@@ -55,8 +55,24 @@ public class JoueurController {
         j.setPoids(poids);
         j.setStatus(status);
         j.setPositionPreferee(positionPreferee);
+
+        String erreur = verifierJoueur(j);
+        if (erreur != null)
+            return erreur;
+
         joueurRepository.save(j);
         return "Saved";
+    }
+
+    // Renvoie un message d'erreur si les infos du joueur ne sont pas valides, null sinon
+    private String verifierJoueur(Joueur j) {
+        if (j.getLicence().isBlank() || j.getNom().isBlank() || j.getPrenom().isBlank())
+            return "Licence, nom et prénom obligatoires";
+        if (j.getDateNaissance().isAfter(LocalDate.now()))
+            return "Date de naissance invalide";
+        if (j.getTaille() <= 0 || j.getPoids() <= 0)
+            return "Taille ou poids invalide";
+        return null;
     }
 
     @GetMapping(path = "/all")
@@ -103,6 +119,11 @@ public class JoueurController {
             j.setStatus(status);
         if (positionPreferee != null)
             j.setPositionPreferee(positionPreferee);
+
+        String erreur = verifierJoueur(j);
+        if (erreur != null)
+            return erreur;
+
         joueurRepository.save(j);
         return "Updated";
     }
