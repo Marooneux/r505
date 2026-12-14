@@ -73,6 +73,8 @@ public class CommentaireController {
         @RequestParam(required = false) LocalDate date) {
 
         Optional<Commentaire> commentaire = commentaireRepository.findById(id);
+        if (commentaire.isEmpty())
+            return "Commentaire introuvable";
         Commentaire c = commentaire.get();
 
         if (contenu != null)

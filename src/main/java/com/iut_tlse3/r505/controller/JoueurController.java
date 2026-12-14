@@ -83,6 +83,8 @@ public class JoueurController {
         @RequestParam(required = false) PositionPreferee positionPreferee) {
 
         Optional<Joueur> joueur = joueurRepository.findById(id);
+        if (joueur.isEmpty())
+            return "Joueur introuvable";
         Joueur j = joueur.get();
 
         if (licence != null)

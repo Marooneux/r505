@@ -67,6 +67,8 @@ public class RencontreController {
         @RequestParam(required = false) Resultat resultat) {
 
         Optional<Rencontre> rencontre = rencontreRepository.findById(id);
+        if (rencontre.isEmpty())
+            return "Rencontre introuvable";
         Rencontre r = rencontre.get();
 
         if (dateRencontre != null)
