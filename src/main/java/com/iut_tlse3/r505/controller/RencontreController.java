@@ -38,10 +38,10 @@ public class RencontreController {
         // @RequestParam means it is a parameter from the GET or POST request
 
         Rencontre r = new Rencontre();
-        r.setdateRencontre(dateRencontre);;
+        r.setDateRencontre(dateRencontre);;
         r.setNomEquipeAdverse(nomEquipeAdverse);
         r.setDomicile(domicile);
-        r.setlieuRencontre(lieuRencontre);
+        r.setLieuRencontre(lieuRencontre);
         rencontreRepository.save(r);
         return "Saved";
     }
@@ -72,18 +72,18 @@ public class RencontreController {
         Rencontre r = rencontre.get();
 
         if (dateRencontre != null)
-            r.setdateRencontre(dateRencontre);
+            r.setDateRencontre(dateRencontre);
         if (nomEquipeAdverse != null)
             r.setNomEquipeAdverse(nomEquipeAdverse);
         if (domicile != null)
             r.setDomicile(domicile);
         if (lieuRencontre != null)
-            r.setlieuRencontre(lieuRencontre);
+            r.setLieuRencontre(lieuRencontre);
         if (resultat != null)
             r.setResultat(resultat);
 
         // Pas de résultat pour un match qui n'a pas encore eu lieu
-        if (r.getResultat() != null && r.getdateRencontre().isAfter(LocalDate.now()))
+        if (r.getResultat() != null && r.getDateRencontre().isAfter(LocalDate.now()))
             return "Résultat impossible pour un match à venir";
 
         rencontreRepository.save(r);

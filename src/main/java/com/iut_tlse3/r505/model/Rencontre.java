@@ -35,11 +35,11 @@ public class Rencontre {
         this.id = id;
     }
 
-    public LocalDate getdateRencontre() {
+    public LocalDate getDateRencontre() {
         return dateRencontre;
     }
 
-    public void setdateRencontre(LocalDate dateRencontre) {
+    public void setDateRencontre(LocalDate dateRencontre) {
         this.dateRencontre = dateRencontre;
     }
 
@@ -67,11 +67,11 @@ public class Rencontre {
         this.resultat = resultat;
     }
 
-    public String getlieuRencontre() {
+    public String getLieuRencontre() {
         return lieuRencontre;
     }
 
-    public void setlieuRencontre(String lieuRencontre) {
+    public void setLieuRencontre(String lieuRencontre) {
         this.lieuRencontre = lieuRencontre;
     }
 

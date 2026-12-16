@@ -87,7 +87,7 @@ public class ParticipationController {
         if (note != null) {
             if (note < 1 || note > 5)
                 return "La note doit être entre 1 et 5";
-            if (p.getRencontre().getdateRencontre().isAfter(LocalDate.now()))
+            if (p.getRencontre().getDateRencontre().isAfter(LocalDate.now()))
                 return "Note impossible pour un match à venir";
             p.setNote(note);
         }
