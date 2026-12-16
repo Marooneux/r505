@@ -1,5 +1,6 @@
 package com.iut_tlse3.r505.controller;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import org.springframework.stereotype.Controller;
@@ -83,8 +84,13 @@ public class ParticipationController {
             p.setTitulaire(titulaire);
         if (poste != null)
             p.setPoste(poste);
-        if (note != null)
+        if (note != null) {
+            if (note < 1 || note > 5)
+                return "La note doit être entre 1 et 5";
+            if (p.getRencontre().getdateRencontre().isAfter(LocalDate.now()))
+                return "Note impossible pour un match à venir";
             p.setNote(note);
+        }
         participationRepository.save(p);
         return "Updated";
     }
