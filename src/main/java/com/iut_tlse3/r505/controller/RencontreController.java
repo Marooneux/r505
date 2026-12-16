@@ -81,6 +81,11 @@ public class RencontreController {
             r.setlieuRencontre(lieuRencontre);
         if (resultat != null)
             r.setResultat(resultat);
+
+        // Pas de résultat pour un match qui n'a pas encore eu lieu
+        if (r.getResultat() != null && r.getdateRencontre().isAfter(LocalDate.now()))
+            return "Résultat impossible pour un match à venir";
+
         rencontreRepository.save(r);
         return "Updated";
     }
