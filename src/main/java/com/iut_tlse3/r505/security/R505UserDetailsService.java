@@ -25,6 +25,7 @@ public class R505UserDetailsService implements UserDetailsService {
 
         return User.withUsername(u.getUsername())
                 .password(u.getPassword())
+                .roles(u.getRole().name())
                 .build();
     }
 }
