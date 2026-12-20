@@ -18,6 +18,7 @@ import com.iut_tlse3.r505.model.enums.Status;
 import com.iut_tlse3.r505.repository.JoueurRepository;
 import com.iut_tlse3.r505.repository.ParticipationRepository;
 import com.iut_tlse3.r505.repository.RencontreRepository;
+import com.iut_tlse3.r505.security.AccesEquipe;
 
 @Controller // This means that this class is a Controller
 @RequestMapping(path = "/participations")
@@ -25,12 +26,14 @@ public class ParticipationController {
     private final ParticipationRepository participationRepository;
     private final JoueurRepository joueurRepository;
     private final RencontreRepository rencontreRepository;
+    private final AccesEquipe accesEquipe;
 
     ParticipationController(ParticipationRepository participationRepository, JoueurRepository joueurRepository,
-            RencontreRepository rencontreRepository) {
+            RencontreRepository rencontreRepository, AccesEquipe accesEquipe) {
         this.participationRepository = participationRepository;
         this.joueurRepository = joueurRepository;
         this.rencontreRepository = rencontreRepository;
+        this.accesEquipe = accesEquipe;
     }
 
     @PostMapping(path = "/add") // Map ONLY POST Requests
@@ -43,12 +46,14 @@ public class ParticipationController {
         Optional<Joueur> joueur = joueurRepository.findById(joueurId);
         if (joueur.isEmpty())
             return "Joueur introuvable";
+        accesEquipe.verifier(joueur.get().getEquipe());
         if (joueur.get().getStatus() != Status.ACTIF)
             return "Joueur non actif";
 
         Optional<Rencontre> rencontre = rencontreRepository.findById(rencontreId);
         if (rencontre.isEmpty())
             return "Rencontre introuvable";
+        accesEquipe.verifier(rencontre.get().getEquipe());
 
         if (participationRepository.existsByJoueurIdAndRencontreId(joueurId, rencontreId))
             return "Joueur déjà sur la feuille de match";
@@ -65,6 +70,7 @@ public class ParticipationController {
     // Feuille de match d'une rencontre
     @GetMapping(path = "/findByRencontre")
     public @ResponseBody Iterable<Participation> getParticipationsByRencontre(@RequestParam int rencontreId) {
+        rencontreRepository.findById(rencontreId).ifPresent(r -> accesEquipe.verifier(r.getEquipe()));
         return participationRepository.findByRencontreId(rencontreId);
     }
 
@@ -79,6 +85,7 @@ public class ParticipationController {
         if (participation.isEmpty())
             return "Participation introuvable";
         Participation p = participation.get();
+        accesEquipe.verifier(p.getRencontre().getEquipe());
 
         if (titulaire != null)
             p.setTitulaire(titulaire);
@@ -97,6 +104,7 @@ public class ParticipationController {
 
     @GetMapping(path = "/deleteById")
     public @ResponseBody Object deleteParticipationById(@RequestParam int id) {
+        participationRepository.findById(id).ifPresent(p -> accesEquipe.verifier(p.getRencontre().getEquipe()));
         participationRepository.deleteById(id);
         return "Deleted";
     }

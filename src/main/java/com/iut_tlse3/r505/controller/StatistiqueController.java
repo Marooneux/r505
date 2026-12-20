@@ -2,6 +2,7 @@ package com.iut_tlse3.r505.controller;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,11 +10,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.iut_tlse3.r505.model.Joueur;
 import com.iut_tlse3.r505.model.Participation;
 import com.iut_tlse3.r505.model.enums.Resultat;
 import com.iut_tlse3.r505.repository.JoueurRepository;
 import com.iut_tlse3.r505.repository.ParticipationRepository;
 import com.iut_tlse3.r505.repository.RencontreRepository;
+import com.iut_tlse3.r505.security.AccesEquipe;
 
 @Controller // This means that this class is a Controller
 @RequestMapping(path = "/statistiques")
@@ -21,20 +24,23 @@ public class StatistiqueController {
     private final RencontreRepository rencontreRepository;
     private final JoueurRepository joueurRepository;
     private final ParticipationRepository participationRepository;
+    private final AccesEquipe accesEquipe;
 
     StatistiqueController(RencontreRepository rencontreRepository, JoueurRepository joueurRepository,
-            ParticipationRepository participationRepository) {
+            ParticipationRepository participationRepository, AccesEquipe accesEquipe) {
         this.rencontreRepository = rencontreRepository;
         this.joueurRepository = joueurRepository;
         this.participationRepository = participationRepository;
+        this.accesEquipe = accesEquipe;
     }
 
     // Bilan des matchs joués (ceux qui ont un résultat)
     @GetMapping(path = "/equipe")
     public @ResponseBody Map<String, Object> getStatistiquesEquipe() {
-        long victoires = rencontreRepository.countByResultat(Resultat.VICTOIRE);
-        long defaites = rencontreRepository.countByResultat(Resultat.DEFAITE);
-        long nuls = rencontreRepository.countByResultat(Resultat.MATCH_NUL);
+        Integer equipeId = accesEquipe.getEquipe().getId();
+        long victoires = rencontreRepository.countByEquipeIdAndResultat(equipeId, Resultat.VICTOIRE);
+        long defaites = rencontreRepository.countByEquipeIdAndResultat(equipeId, Resultat.DEFAITE);
+        long nuls = rencontreRepository.countByEquipeIdAndResultat(equipeId, Resultat.MATCH_NUL);
         long total = victoires + defaites + nuls;
 
         // LinkedHashMap pour garder l'ordre des champs dans le JSON
@@ -51,8 +57,10 @@ public class StatistiqueController {
 
     @GetMapping(path = "/joueur")
     public @ResponseBody Object getStatistiquesJoueur(@RequestParam int joueurId) {
-        if (!joueurRepository.existsById(joueurId))
+        Optional<Joueur> joueur = joueurRepository.findById(joueurId);
+        if (joueur.isEmpty())
             return "Joueur introuvable";
+        accesEquipe.verifier(joueur.get().getEquipe());
 
         int selections = 0;
         int titularisations = 0;

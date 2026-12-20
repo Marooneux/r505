@@ -10,16 +10,20 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.iut_tlse3.r505.model.Utilisateur;
 import com.iut_tlse3.r505.model.enums.Role;
 import com.iut_tlse3.r505.repository.UtilisateurRepository;
+import com.iut_tlse3.r505.security.AccesEquipe;
 
 @Controller
 @RequestMapping(path = "/utilisateurs")
 public class UtilisateurController {
     private final UtilisateurRepository utilisateurRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AccesEquipe accesEquipe;
 
-    UtilisateurController(UtilisateurRepository utilisateurRepository, PasswordEncoder passwordEncoder) {
+    UtilisateurController(UtilisateurRepository utilisateurRepository, PasswordEncoder passwordEncoder,
+            AccesEquipe accesEquipe) {
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
+        this.accesEquipe = accesEquipe;
     }
 
     @PostMapping(path = "/add")
@@ -37,6 +41,7 @@ public class UtilisateurController {
         u.setUsername(username);
         u.setPassword(passwordEncoder.encode(password));
         u.setRole(role);
+        u.setEquipe(accesEquipe.getEquipe());
         utilisateurRepository.save(u);
         return "Saved";
     }

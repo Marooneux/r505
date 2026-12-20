@@ -12,6 +12,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 @Entity // This tells Hibernate to make a table out of this class
 public class Rencontre {
@@ -26,6 +28,10 @@ public class Rencontre {
 
     @Enumerated(EnumType.STRING)
     private Resultat resultat;
+
+    @ManyToOne
+    @JoinColumn(name = "equipe_id")
+    private Equipe equipe;
 
     public Integer getId() {
         return id;
@@ -73,6 +79,14 @@ public class Rencontre {
 
     public void setLieuRencontre(String lieuRencontre) {
         this.lieuRencontre = lieuRencontre;
+    }
+
+    public Equipe getEquipe() {
+        return equipe;
+    }
+
+    public void setEquipe(Equipe equipe) {
+        this.equipe = equipe;
     }
 
 }

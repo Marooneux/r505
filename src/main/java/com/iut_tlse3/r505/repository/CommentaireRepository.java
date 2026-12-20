@@ -11,4 +11,6 @@ public interface CommentaireRepository extends CrudRepository<Commentaire, Integ
 
     // Requête générée par Spring à partir du nom de la méthode
     Iterable<Commentaire> findByJoueurId(Integer joueurId);
+
+    Iterable<Commentaire> findByJoueurEquipeId(Integer equipeId);
 }

@@ -16,6 +16,7 @@ import com.iut_tlse3.r505.model.enums.Status;
 import com.iut_tlse3.r505.repository.CommentaireRepository;
 import com.iut_tlse3.r505.repository.JoueurRepository;
 import com.iut_tlse3.r505.repository.ParticipationRepository;
+import com.iut_tlse3.r505.security.AccesEquipe;
 
 @Controller // This means that this class is a Controller
 @RequestMapping(path = "/joueurs") // This means URL's start with /demo (after Application path)
@@ -25,12 +26,14 @@ public class JoueurController {
     private final JoueurRepository joueurRepository;
     private final CommentaireRepository commentaireRepository;
     private final ParticipationRepository participationRepository;
+    private final AccesEquipe accesEquipe;
 
     JoueurController(JoueurRepository joueurRepository, CommentaireRepository commentaireRepository,
-            ParticipationRepository participationRepository) {
+            ParticipationRepository participationRepository, AccesEquipe accesEquipe) {
         this.joueurRepository = joueurRepository;
         this.commentaireRepository = commentaireRepository;
         this.participationRepository = participationRepository;
+        this.accesEquipe = accesEquipe;
     }
 
     @PostMapping(path = "/add") // Map ONLY POST Requests
@@ -50,6 +53,7 @@ public class JoueurController {
             return "Licence déjà utilisée";
 
         Joueur j = new Joueur();
+        j.setEquipe(accesEquipe.getEquipe());
         j.setLicence(licence);
         j.setNom(nom);
         j.setPrenom(prenom);
@@ -81,12 +85,14 @@ public class JoueurController {
     @GetMapping(path = "/all")
     public @ResponseBody Iterable<Joueur> getAllJoueurs() {
         // This returns a JSON or XML with the users
-        return joueurRepository.findAll();
+        return joueurRepository.findByEquipeId(accesEquipe.getEquipe().getId());
     }
 
     @GetMapping(path = "/findById")
     public @ResponseBody Optional<Joueur> getJoueurById(int id) {
-        return joueurRepository.findById(id);
+        Optional<Joueur> joueur = joueurRepository.findById(id);
+        joueur.ifPresent(j -> accesEquipe.verifier(j.getEquipe()));
+        return joueur;
     }
 
     @PostMapping(path = "/update")
@@ -105,6 +111,7 @@ public class JoueurController {
         if (joueur.isEmpty())
             return "Joueur introuvable";
         Joueur j = joueur.get();
+        accesEquipe.verifier(j.getEquipe());
 
         // Nouvelle licence : elle ne doit pas déjà appartenir à un autre joueur
         if (licence != null && !licence.equals(j.getLicence()) && joueurRepository.existsByLicence(licence))
@@ -137,6 +144,8 @@ public class JoueurController {
 
     @GetMapping(path = "/deleteById")
     public @ResponseBody Object deleteJoueurById(int id) {
+        joueurRepository.findById(id).ifPresent(j -> accesEquipe.verifier(j.getEquipe()));
+
         // On supprime d'abord ses commentaires et participations, sinon les clés étrangères bloquent la suppression
         commentaireRepository.deleteAll(commentaireRepository.findByJoueurId(id));
         participationRepository.deleteAll(participationRepository.findByJoueurId(id));

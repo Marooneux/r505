@@ -10,5 +10,7 @@ import com.iut_tlse3.r505.model.enums.Resultat;
 
 public interface RencontreRepository extends CrudRepository<Rencontre, Integer> {
 
-    long countByResultat(Resultat resultat);
+    Iterable<Rencontre> findByEquipeId(Integer equipeId);
+
+    long countByEquipeIdAndResultat(Integer equipeId, Resultat resultat);
 }
