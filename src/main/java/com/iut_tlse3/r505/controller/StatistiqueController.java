@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -55,6 +56,8 @@ public class StatistiqueController {
         return stats;
     }
 
+    // Un joueur ne peut voir que ses propres statistiques
+    @PreAuthorize("hasRole('ENTRAINEUR') or @utilisateurRepository.existsByUsernameAndJoueurId(authentication.name, #joueurId)")
     @GetMapping(path = "/joueur")
     public @ResponseBody Object getStatistiquesJoueur(@RequestParam int joueurId) {
         Optional<Joueur> joueur = joueurRepository.findById(joueurId);
