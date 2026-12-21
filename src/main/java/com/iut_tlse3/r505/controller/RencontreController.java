@@ -3,6 +3,7 @@ package com.iut_tlse3.r505.controller;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,6 +33,7 @@ public class RencontreController {
         this.accesEquipe = accesEquipe;
     }
 
+    @PreAuthorize("hasRole('ENTRAINEUR')")
     @PostMapping(path = "/add") // Map ONLY POST Requests
     public @ResponseBody String addNewRencontre(
             @RequestParam LocalDate dateRencontre,
@@ -64,6 +66,7 @@ public class RencontreController {
         return rencontre;
     }
 
+    @PreAuthorize("hasRole('ENTRAINEUR')")
     @PostMapping(path = "/update")
     public @ResponseBody String updateRencontre(
         @RequestParam int id,
@@ -98,6 +101,7 @@ public class RencontreController {
         return "Updated";
     }
 
+    @PreAuthorize("hasRole('ENTRAINEUR')")
     @GetMapping(path = "/deleteById")
     public @ResponseBody Object deleteRencontreById(int id) {
         rencontreRepository.findById(id).ifPresent(r -> accesEquipe.verifier(r.getEquipe()));
