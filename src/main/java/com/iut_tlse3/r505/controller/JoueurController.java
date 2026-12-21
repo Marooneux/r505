@@ -16,6 +16,7 @@ import com.iut_tlse3.r505.model.enums.Status;
 import com.iut_tlse3.r505.repository.CommentaireRepository;
 import com.iut_tlse3.r505.repository.JoueurRepository;
 import com.iut_tlse3.r505.repository.ParticipationRepository;
+import com.iut_tlse3.r505.repository.UtilisateurRepository;
 import com.iut_tlse3.r505.security.AccesEquipe;
 
 @Controller // This means that this class is a Controller
@@ -26,13 +27,16 @@ public class JoueurController {
     private final JoueurRepository joueurRepository;
     private final CommentaireRepository commentaireRepository;
     private final ParticipationRepository participationRepository;
+    private final UtilisateurRepository utilisateurRepository;
     private final AccesEquipe accesEquipe;
 
     JoueurController(JoueurRepository joueurRepository, CommentaireRepository commentaireRepository,
-            ParticipationRepository participationRepository, AccesEquipe accesEquipe) {
+            ParticipationRepository participationRepository, UtilisateurRepository utilisateurRepository,
+            AccesEquipe accesEquipe) {
         this.joueurRepository = joueurRepository;
         this.commentaireRepository = commentaireRepository;
         this.participationRepository = participationRepository;
+        this.utilisateurRepository = utilisateurRepository;
         this.accesEquipe = accesEquipe;
     }
 
@@ -146,9 +150,10 @@ public class JoueurController {
     public @ResponseBody Object deleteJoueurById(int id) {
         joueurRepository.findById(id).ifPresent(j -> accesEquipe.verifier(j.getEquipe()));
 
-        // On supprime d'abord ses commentaires et participations, sinon les clés étrangères bloquent la suppression
+        // On supprime d'abord ses commentaires, participations et comptes, sinon les clés étrangères bloquent la suppression
         commentaireRepository.deleteAll(commentaireRepository.findByJoueurId(id));
         participationRepository.deleteAll(participationRepository.findByJoueurId(id));
+        utilisateurRepository.deleteAll(utilisateurRepository.findByJoueurId(id));
         joueurRepository.deleteById(id);
         return "Deleted";
     }

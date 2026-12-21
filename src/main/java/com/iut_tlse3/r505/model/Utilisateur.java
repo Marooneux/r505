@@ -34,6 +34,11 @@ public class Utilisateur {
     @JoinColumn(name = "equipe_id")
     private Equipe equipe;
 
+    // Joueur lié au compte, vide pour un entraîneur
+    @ManyToOne
+    @JoinColumn(name = "joueur_id")
+    private @Nullable Joueur joueur;
+
     public Integer getId() {
         return id;
     }
@@ -72,6 +77,14 @@ public class Utilisateur {
 
     public void setEquipe(Equipe equipe) {
         this.equipe = equipe;
+    }
+
+    public Joueur getJoueur() {
+        return joueur;
+    }
+
+    public void setJoueur(Joueur joueur) {
+        this.joueur = joueur;
     }
 
 }

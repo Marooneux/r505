@@ -11,4 +11,8 @@ public interface UtilisateurRepository extends CrudRepository<Utilisateur, Integ
     Optional<Utilisateur> findByUsername(String username);
 
     boolean existsByUsername(String username);
+
+    Iterable<Utilisateur> findByJoueurId(Integer joueurId);
+
+    boolean existsByUsernameAndJoueurId(String username, Integer joueurId);
 }
