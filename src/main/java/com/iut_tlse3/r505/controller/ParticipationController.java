@@ -3,6 +3,7 @@ package com.iut_tlse3.r505.controller;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,7 @@ import com.iut_tlse3.r505.security.AccesEquipe;
 
 @Controller // This means that this class is a Controller
 @RequestMapping(path = "/participations")
+@PreAuthorize("hasRole('ENTRAINEUR')") // La feuille de match contient les notes des joueurs
 public class ParticipationController {
     private final ParticipationRepository participationRepository;
     private final JoueurRepository joueurRepository;
