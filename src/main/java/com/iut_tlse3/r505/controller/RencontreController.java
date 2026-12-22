@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -124,9 +125,12 @@ public class RencontreController {
     }
 
     @PreAuthorize("hasRole('ENTRAINEUR')")
-    @GetMapping(path = "/deleteById")
+    @DeleteMapping(path = "/deleteById")
     public @ResponseBody Object deleteRencontreById(int id) {
-        rencontreRepository.findById(id).ifPresent(r -> accesEquipe.verifier(r.getEquipe()));
+        Optional<Rencontre> rencontre = rencontreRepository.findById(id);
+        if (rencontre.isEmpty())
+            return "Rencontre introuvable";
+        accesEquipe.verifier(rencontre.get().getEquipe());
 
         // On supprime d'abord la feuille de match, sinon la clé étrangère bloque la suppression
         participationRepository.deleteAll(participationRepository.findByRencontreId(id));

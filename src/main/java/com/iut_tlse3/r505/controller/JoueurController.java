@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -159,9 +160,12 @@ public class JoueurController {
     }
 
     @PreAuthorize("hasRole('ENTRAINEUR')")
-    @GetMapping(path = "/deleteById")
+    @DeleteMapping(path = "/deleteById")
     public @ResponseBody Object deleteJoueurById(int id) {
-        joueurRepository.findById(id).ifPresent(j -> accesEquipe.verifier(j.getEquipe()));
+        Optional<Joueur> joueur = joueurRepository.findById(id);
+        if (joueur.isEmpty())
+            return "Joueur introuvable";
+        accesEquipe.verifier(joueur.get().getEquipe());
 
         // On supprime d'abord ses commentaires, participations et comptes, sinon les clés étrangères bloquent la suppression
         commentaireRepository.deleteAll(commentaireRepository.findByJoueurId(id));

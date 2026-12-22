@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -100,9 +101,12 @@ public class CommentaireController {
         return "Updated";
     }
 
-    @GetMapping(path = "/deleteById")
+    @DeleteMapping(path = "/deleteById")
     public @ResponseBody Object deleteCommentaireById(int id) {
-        commentaireRepository.findById(id).ifPresent(c -> accesEquipe.verifier(c.getJoueur().getEquipe()));
+        Optional<Commentaire> commentaire = commentaireRepository.findById(id);
+        if (commentaire.isEmpty())
+            return "Commentaire introuvable";
+        accesEquipe.verifier(commentaire.get().getJoueur().getEquipe());
         commentaireRepository.deleteById(id);
         return "Deleted";
     }

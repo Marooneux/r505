@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -152,7 +153,7 @@ public class ParticipationController {
         return "Updated";
     }
 
-    @GetMapping(path = "/deleteById")
+    @DeleteMapping(path = "/deleteById")
     public @ResponseBody Object deleteParticipationById(@RequestParam int id) {
         Optional<Participation> participation = participationRepository.findById(id);
         if (participation.isEmpty())
