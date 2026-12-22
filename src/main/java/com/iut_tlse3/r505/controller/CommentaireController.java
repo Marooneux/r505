@@ -3,6 +3,7 @@ package com.iut_tlse3.r505.controller;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.iut_tlse3.r505.model.Commentaire;
 import com.iut_tlse3.r505.model.Equipe;
@@ -48,7 +50,7 @@ public class CommentaireController {
 
         Optional<Joueur> joueur = joueurRepository.findById(joueurId);
         if (joueur.isEmpty())
-            return "Joueur introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Joueur introuvable");
         accesEquipe.verifier(joueur.get().getEquipe());
 
         Commentaire m = new Commentaire();
@@ -71,13 +73,18 @@ public class CommentaireController {
     @GetMapping(path = "/findById")
     public @ResponseBody Optional<Commentaire> getCommentaireById(int id) {
         Optional<Commentaire> commentaire = commentaireRepository.findById(id);
-        commentaire.ifPresent(c -> accesEquipe.verifier(c.getJoueur().getEquipe()));
+        if (commentaire.isEmpty())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commentaire introuvable");
+        accesEquipe.verifier(commentaire.get().getJoueur().getEquipe());
         return commentaire;
     }
 
     @GetMapping(path = "/findByJoueur")
     public @ResponseBody Iterable<Commentaire> getCommentairesByJoueur(@RequestParam int joueurId) {
-        joueurRepository.findById(joueurId).ifPresent(j -> accesEquipe.verifier(j.getEquipe()));
+        Optional<Joueur> joueur = joueurRepository.findById(joueurId);
+        if (joueur.isEmpty())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Joueur introuvable");
+        accesEquipe.verifier(joueur.get().getEquipe());
         return commentaireRepository.findByJoueurId(joueurId);
     }
 
@@ -89,7 +96,7 @@ public class CommentaireController {
 
         Optional<Commentaire> commentaire = commentaireRepository.findById(id);
         if (commentaire.isEmpty())
-            return "Commentaire introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commentaire introuvable");
         Commentaire c = commentaire.get();
         accesEquipe.verifier(c.getJoueur().getEquipe());
 
@@ -105,7 +112,7 @@ public class CommentaireController {
     public @ResponseBody Object deleteCommentaireById(int id) {
         Optional<Commentaire> commentaire = commentaireRepository.findById(id);
         if (commentaire.isEmpty())
-            return "Commentaire introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commentaire introuvable");
         accesEquipe.verifier(commentaire.get().getJoueur().getEquipe());
         commentaireRepository.deleteById(id);
         return "Deleted";

@@ -1,5 +1,6 @@
 package com.iut_tlse3.r505.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.iut_tlse3.r505.model.Equipe;
 import com.iut_tlse3.r505.model.Utilisateur;
@@ -45,9 +47,9 @@ public class AuthController {
             @RequestParam String nomEquipe) {
 
         if (username.isBlank() || password.isBlank() || nomEquipe.isBlank())
-            return "Nom d'utilisateur, mot de passe et nom d'équipe obligatoires";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nom d'utilisateur, mot de passe et nom d'équipe obligatoires");
         if (utilisateurRepository.existsByUsername(username))
-            return "Nom d'utilisateur déjà utilisé";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nom d'utilisateur déjà utilisé");
 
         Equipe equipe = new Equipe();
         equipe.setNom(nomEquipe);

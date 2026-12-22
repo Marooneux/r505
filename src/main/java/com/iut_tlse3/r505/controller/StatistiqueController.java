@@ -4,12 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.iut_tlse3.r505.model.Joueur;
 import com.iut_tlse3.r505.model.Participation;
@@ -63,7 +65,7 @@ public class StatistiqueController {
     public @ResponseBody Object getStatistiquesJoueur(@RequestParam int joueurId) {
         Optional<Joueur> joueur = joueurRepository.findById(joueurId);
         if (joueur.isEmpty())
-            return "Joueur introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Joueur introuvable");
         accesEquipe.verifier(joueur.get().getEquipe());
 
         int selections = 0;

@@ -3,6 +3,7 @@ package com.iut_tlse3.r505.controller;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.iut_tlse3.r505.model.Equipe;
 import com.iut_tlse3.r505.model.Rencontre;
@@ -55,7 +57,7 @@ public class RencontreController {
 
         String erreur = verifierRencontre(r);
         if (erreur != null)
-            return erreur;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, erreur);
 
         rencontreRepository.save(r);
         return "Saved";
@@ -86,7 +88,10 @@ public class RencontreController {
 
     @GetMapping(path = "/findById")
     public @ResponseBody Optional<Rencontre> getRencontreById(int id) {
-        return rencontreRepository.findById(id);
+        Optional<Rencontre> rencontre = rencontreRepository.findById(id);
+        if (rencontre.isEmpty())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Rencontre introuvable");
+        return rencontre;
     }
 
     @PreAuthorize("hasRole('ENTRAINEUR')")
@@ -101,7 +106,7 @@ public class RencontreController {
 
         Optional<Rencontre> rencontre = rencontreRepository.findById(id);
         if (rencontre.isEmpty())
-            return "Rencontre introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Rencontre introuvable");
         Rencontre r = rencontre.get();
         accesEquipe.verifier(r.getEquipe());
 
@@ -118,7 +123,7 @@ public class RencontreController {
 
         String erreur = verifierRencontre(r);
         if (erreur != null)
-            return erreur;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, erreur);
 
         rencontreRepository.save(r);
         return "Updated";
@@ -129,7 +134,7 @@ public class RencontreController {
     public @ResponseBody Object deleteRencontreById(int id) {
         Optional<Rencontre> rencontre = rencontreRepository.findById(id);
         if (rencontre.isEmpty())
-            return "Rencontre introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Rencontre introuvable");
         accesEquipe.verifier(rencontre.get().getEquipe());
 
         // On supprime d'abord la feuille de match, sinon la clé étrangère bloque la suppression

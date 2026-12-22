@@ -2,6 +2,7 @@ package com.iut_tlse3.r505.controller;
 
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.iut_tlse3.r505.model.Joueur;
 import com.iut_tlse3.r505.model.Utilisateur;
@@ -44,9 +46,9 @@ public class UtilisateurController {
             @RequestParam(required = false) Integer equipeId) {
 
         if (username.isBlank() || password.isBlank())
-            return "Nom d'utilisateur et mot de passe obligatoires";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nom d'utilisateur et mot de passe obligatoires");
         if (utilisateurRepository.existsByUsername(username))
-            return "Nom d'utilisateur déjà utilisé";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nom d'utilisateur déjà utilisé");
 
         Utilisateur u = new Utilisateur();
         u.setUsername(username);
@@ -61,10 +63,10 @@ public class UtilisateurController {
         // Le compte d'un joueur doit être lié à sa fiche
         if (role == Role.JOUEUR) {
             if (joueurId == null)
-                return "joueurId obligatoire pour un joueur";
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "joueurId obligatoire pour un joueur");
             Optional<Joueur> joueur = joueurRepository.findById(joueurId);
             if (joueur.isEmpty())
-                return "Joueur introuvable";
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Joueur introuvable");
             accesEquipe.verifier(joueur.get().getEquipe());
             u.setJoueur(joueur.get());
             u.setEquipe(joueur.get().getEquipe());

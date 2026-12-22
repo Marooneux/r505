@@ -3,6 +3,7 @@ package com.iut_tlse3.r505.controller;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.iut_tlse3.r505.model.Equipe;
 import com.iut_tlse3.r505.model.Joueur;
@@ -63,7 +65,7 @@ public class JoueurController {
         // @RequestParam means it is a parameter from the GET or POST request
 
         if (joueurRepository.existsByLicence(licence))
-            return "Licence déjà utilisée";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Licence déjà utilisée");
 
         Joueur j = new Joueur();
         j.setEquipe(accesEquipe.choisirObligatoire(equipeId));
@@ -78,7 +80,7 @@ public class JoueurController {
 
         String erreur = verifierJoueur(j);
         if (erreur != null)
-            return erreur;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, erreur);
 
         joueurRepository.save(j);
         return "Saved";
@@ -107,7 +109,9 @@ public class JoueurController {
     @GetMapping(path = "/findById")
     public @ResponseBody Optional<Joueur> getJoueurById(int id) {
         Optional<Joueur> joueur = joueurRepository.findById(id);
-        joueur.ifPresent(j -> accesEquipe.verifier(j.getEquipe()));
+        if (joueur.isEmpty())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Joueur introuvable");
+        accesEquipe.verifier(joueur.get().getEquipe());
         return joueur;
     }
 
@@ -126,13 +130,13 @@ public class JoueurController {
 
         Optional<Joueur> joueur = joueurRepository.findById(id);
         if (joueur.isEmpty())
-            return "Joueur introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Joueur introuvable");
         Joueur j = joueur.get();
         accesEquipe.verifier(j.getEquipe());
 
         // Nouvelle licence : elle ne doit pas déjà appartenir à un autre joueur
         if (licence != null && !licence.equals(j.getLicence()) && joueurRepository.existsByLicence(licence))
-            return "Licence déjà utilisée";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Licence déjà utilisée");
 
         if (licence != null)
             j.setLicence(licence);
@@ -153,7 +157,7 @@ public class JoueurController {
 
         String erreur = verifierJoueur(j);
         if (erreur != null)
-            return erreur;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, erreur);
 
         joueurRepository.save(j);
         return "Updated";
@@ -164,7 +168,7 @@ public class JoueurController {
     public @ResponseBody Object deleteJoueurById(int id) {
         Optional<Joueur> joueur = joueurRepository.findById(id);
         if (joueur.isEmpty())
-            return "Joueur introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Joueur introuvable");
         accesEquipe.verifier(joueur.get().getEquipe());
 
         // On supprime d'abord ses commentaires, participations et comptes, sinon les clés étrangères bloquent la suppression

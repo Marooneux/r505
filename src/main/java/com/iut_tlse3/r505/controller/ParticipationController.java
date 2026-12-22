@@ -3,6 +3,7 @@ package com.iut_tlse3.r505.controller;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.iut_tlse3.r505.model.Joueur;
 import com.iut_tlse3.r505.model.Participation;
@@ -48,22 +50,22 @@ public class ParticipationController {
 
         Optional<Joueur> joueur = joueurRepository.findById(joueurId);
         if (joueur.isEmpty())
-            return "Joueur introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Joueur introuvable");
         accesEquipe.verifier(joueur.get().getEquipe());
         if (joueur.get().getStatus() != Status.ACTIF)
-            return "Joueur non actif";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Joueur non actif");
 
         Optional<Rencontre> rencontre = rencontreRepository.findById(rencontreId);
         if (rencontre.isEmpty())
-            return "Rencontre introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Rencontre introuvable");
         accesEquipe.verifier(rencontre.get().getEquipe());
 
         // Peut arriver avec un modérateur, qui a accès à toutes les équipes
         if (!joueur.get().getEquipe().getId().equals(rencontre.get().getEquipe().getId()))
-            return "Le joueur et la rencontre ne sont pas de la même équipe";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le joueur et la rencontre ne sont pas de la même équipe");
 
         if (participationRepository.existsByJoueurIdAndRencontreId(joueurId, rencontreId))
-            return "Joueur déjà sur la feuille de match";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Joueur déjà sur la feuille de match");
 
         Participation p = new Participation();
         p.setJoueur(joueur.get());
@@ -71,7 +73,7 @@ public class ParticipationController {
         p.setTitulaire(titulaire);
         p.setPoste(poste);
         if (posteDejaPris(p))
-            return "Il y a déjà un titulaire à ce poste";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Il y a déjà un titulaire à ce poste");
 
         participationRepository.save(p);
         devalider(p.getRencontre());
@@ -100,13 +102,13 @@ public class ParticipationController {
     public @ResponseBody String validerFeuille(@RequestParam int rencontreId) {
         Optional<Rencontre> rencontre = rencontreRepository.findById(rencontreId);
         if (rencontre.isEmpty())
-            return "Rencontre introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Rencontre introuvable");
         Rencontre r = rencontre.get();
         accesEquipe.verifier(r.getEquipe());
 
         for (PositionPreferee poste : PositionPreferee.values()) {
             if (!participationRepository.existsByRencontreIdAndPosteAndTitulaireTrue(rencontreId, poste))
-                return "Il manque un titulaire au poste " + poste;
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Il manque un titulaire au poste " + poste);
         }
 
         r.setFeuilleValidee(true);
@@ -117,7 +119,10 @@ public class ParticipationController {
     // Feuille de match d'une rencontre
     @GetMapping(path = "/findByRencontre")
     public @ResponseBody Iterable<Participation> getParticipationsByRencontre(@RequestParam int rencontreId) {
-        rencontreRepository.findById(rencontreId).ifPresent(r -> accesEquipe.verifier(r.getEquipe()));
+        Optional<Rencontre> rencontre = rencontreRepository.findById(rencontreId);
+        if (rencontre.isEmpty())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Rencontre introuvable");
+        accesEquipe.verifier(rencontre.get().getEquipe());
         return participationRepository.findByRencontreId(rencontreId);
     }
 
@@ -130,7 +135,7 @@ public class ParticipationController {
 
         Optional<Participation> participation = participationRepository.findById(id);
         if (participation.isEmpty())
-            return "Participation introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Participation introuvable");
         Participation p = participation.get();
         accesEquipe.verifier(p.getRencontre().getEquipe());
 
@@ -139,12 +144,12 @@ public class ParticipationController {
         if (poste != null)
             p.setPoste(poste);
         if (posteDejaPris(p))
-            return "Il y a déjà un titulaire à ce poste";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Il y a déjà un titulaire à ce poste");
         if (note != null) {
             if (note < 1 || note > 5)
-                return "La note doit être entre 1 et 5";
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La note doit être entre 1 et 5");
             if (p.getRencontre().getDateRencontre().isAfter(LocalDate.now()))
-                return "Note impossible pour un match à venir";
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Note impossible pour un match à venir");
             p.setNote(note);
         }
         participationRepository.save(p);
@@ -157,7 +162,7 @@ public class ParticipationController {
     public @ResponseBody Object deleteParticipationById(@RequestParam int id) {
         Optional<Participation> participation = participationRepository.findById(id);
         if (participation.isEmpty())
-            return "Participation introuvable";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Participation introuvable");
         Rencontre r = participation.get().getRencontre();
         accesEquipe.verifier(r.getEquipe());
         participationRepository.deleteById(id);
