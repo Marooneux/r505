@@ -33,7 +33,7 @@ public class R505WebSecurityConfigurer {
                 .authorizeHttpRequests(authorize -> authorize
                         // Sinon la page d'erreur de Spring est bloquée et tout devient une 401
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/auth/login").permitAll()
+                        .requestMatchers("/auth/login", "/auth/inscription").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
