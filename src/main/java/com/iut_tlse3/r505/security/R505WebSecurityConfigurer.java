@@ -2,6 +2,7 @@ package com.iut_tlse3.r505.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -34,6 +35,8 @@ public class R505WebSecurityConfigurer {
                         // Sinon la page d'erreur de Spring est bloquée et tout devient une 401
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/auth/login", "/auth/inscription").permitAll()
+                        // Le calendrier est public
+                        .requestMatchers(HttpMethod.GET, "/rencontres/all", "/rencontres/findById").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

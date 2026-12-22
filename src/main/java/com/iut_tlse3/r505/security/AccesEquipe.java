@@ -2,6 +2,8 @@ package com.iut_tlse3.r505.security;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,8 +26,10 @@ public class AccesEquipe {
     }
 
     private Utilisateur getUtilisateur() {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        return utilisateurRepository.findByUsername(username).orElse(null);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof AnonymousAuthenticationToken)
+            return null;
+        return utilisateurRepository.findByUsername(authentication.getName()).orElse(null);
     }
 
     public boolean estModerateur() {
@@ -33,7 +37,7 @@ public class AccesEquipe {
         return u != null && u.getRole() == Role.MODERATEUR;
     }
 
-    // Équipe de l'utilisateur connecté, null pour un modérateur
+    // Équipe de l'utilisateur connecté, null pour un modérateur ou un visiteur
     public Equipe getEquipe() {
         Utilisateur u = getUtilisateur();
         return u == null ? null : u.getEquipe();

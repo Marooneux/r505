@@ -58,17 +58,19 @@ public class RencontreController {
     @GetMapping(path = "/all")
     public @ResponseBody Iterable<Rencontre> getAllRencontres(@RequestParam(required = false) Integer equipeId) {
         // This returns a JSON or XML with the users
-        Equipe equipe = accesEquipe.choisir(equipeId);
-        if (equipe == null)
+        // Par défaut, l'équipe de l'utilisateur connecté, ou toutes pour un visiteur
+        Equipe equipe = accesEquipe.getEquipe();
+        if (equipeId == null && equipe != null)
+            equipeId = equipe.getId();
+
+        if (equipeId == null)
             return rencontreRepository.findAll();
-        return rencontreRepository.findByEquipeId(equipe.getId());
+        return rencontreRepository.findByEquipeId(equipeId);
     }
 
     @GetMapping(path = "/findById")
     public @ResponseBody Optional<Rencontre> getRencontreById(int id) {
-        Optional<Rencontre> rencontre = rencontreRepository.findById(id);
-        rencontre.ifPresent(r -> accesEquipe.verifier(r.getEquipe()));
-        return rencontre;
+        return rencontreRepository.findById(id);
     }
 
     @PreAuthorize("hasRole('ENTRAINEUR')")
