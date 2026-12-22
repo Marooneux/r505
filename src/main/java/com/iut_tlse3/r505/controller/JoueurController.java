@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.iut_tlse3.r505.model.Equipe;
 import com.iut_tlse3.r505.model.Joueur;
 import com.iut_tlse3.r505.model.enums.PositionPreferee;
 import com.iut_tlse3.r505.model.enums.Status;
@@ -51,7 +52,8 @@ public class JoueurController {
             @RequestParam int taille,
             @RequestParam float poids,
             @RequestParam Status status,
-            @RequestParam PositionPreferee positionPreferee) {
+            @RequestParam PositionPreferee positionPreferee,
+            @RequestParam(required = false) Integer equipeId) {
         // @ResponseBody means the returned String is the response, not a view name
         // @RequestParam means it is a parameter from the GET or POST request
 
@@ -59,7 +61,7 @@ public class JoueurController {
             return "Licence déjà utilisée";
 
         Joueur j = new Joueur();
-        j.setEquipe(accesEquipe.getEquipe());
+        j.setEquipe(accesEquipe.choisirObligatoire(equipeId));
         j.setLicence(licence);
         j.setNom(nom);
         j.setPrenom(prenom);
@@ -89,9 +91,12 @@ public class JoueurController {
     }
 
     @GetMapping(path = "/all")
-    public @ResponseBody Iterable<Joueur> getAllJoueurs() {
+    public @ResponseBody Iterable<Joueur> getAllJoueurs(@RequestParam(required = false) Integer equipeId) {
         // This returns a JSON or XML with the users
-        return joueurRepository.findByEquipeId(accesEquipe.getEquipe().getId());
+        Equipe equipe = accesEquipe.choisir(equipeId);
+        if (equipe == null)
+            return joueurRepository.findAll();
+        return joueurRepository.findByEquipeId(equipe.getId());
     }
 
     @GetMapping(path = "/findById")

@@ -30,6 +30,7 @@ public class Utilisateur {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    // Vide pour un modérateur
     @ManyToOne
     @JoinColumn(name = "equipe_id")
     private Equipe equipe;

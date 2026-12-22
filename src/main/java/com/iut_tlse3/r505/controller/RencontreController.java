@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.iut_tlse3.r505.model.Equipe;
 import com.iut_tlse3.r505.model.Rencontre;
 import com.iut_tlse3.r505.model.enums.Resultat;
 import com.iut_tlse3.r505.repository.ParticipationRepository;
@@ -39,12 +40,13 @@ public class RencontreController {
             @RequestParam LocalDate dateRencontre,
             @RequestParam String nomEquipeAdverse,
             @RequestParam Boolean domicile,
-            @RequestParam String lieuRencontre) {
+            @RequestParam String lieuRencontre,
+            @RequestParam(required = false) Integer equipeId) {
         // @ResponseBody means the returned String is the response, not a view name
         // @RequestParam means it is a parameter from the GET or POST request
 
         Rencontre r = new Rencontre();
-        r.setEquipe(accesEquipe.getEquipe());
+        r.setEquipe(accesEquipe.choisirObligatoire(equipeId));
         r.setDateRencontre(dateRencontre);;
         r.setNomEquipeAdverse(nomEquipeAdverse);
         r.setDomicile(domicile);
@@ -54,9 +56,12 @@ public class RencontreController {
     }
 
     @GetMapping(path = "/all")
-    public @ResponseBody Iterable<Rencontre> getAllRencontres() {
+    public @ResponseBody Iterable<Rencontre> getAllRencontres(@RequestParam(required = false) Integer equipeId) {
         // This returns a JSON or XML with the users
-        return rencontreRepository.findByEquipeId(accesEquipe.getEquipe().getId());
+        Equipe equipe = accesEquipe.choisir(equipeId);
+        if (equipe == null)
+            return rencontreRepository.findAll();
+        return rencontreRepository.findByEquipeId(equipe.getId());
     }
 
     @GetMapping(path = "/findById")

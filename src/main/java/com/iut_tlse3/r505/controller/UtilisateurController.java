@@ -2,6 +2,7 @@ package com.iut_tlse3.r505.controller;
 
 import java.util.Optional;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -39,7 +40,8 @@ public class UtilisateurController {
             @RequestParam String username,
             @RequestParam String password,
             @RequestParam Role role,
-            @RequestParam(required = false) Integer joueurId) {
+            @RequestParam(required = false) Integer joueurId,
+            @RequestParam(required = false) Integer equipeId) {
 
         if (username.isBlank() || password.isBlank())
             return "Nom d'utilisateur et mot de passe obligatoires";
@@ -50,7 +52,11 @@ public class UtilisateurController {
         u.setUsername(username);
         u.setPassword(passwordEncoder.encode(password));
         u.setRole(role);
-        u.setEquipe(accesEquipe.getEquipe());
+
+        if (role == Role.MODERATEUR && !accesEquipe.estModerateur())
+            throw new AccessDeniedException("Seul un modérateur peut créer un modérateur");
+        if (role == Role.ENTRAINEUR)
+            u.setEquipe(accesEquipe.choisirObligatoire(equipeId));
 
         // Le compte d'un joueur doit être lié à sa fiche
         if (role == Role.JOUEUR) {
@@ -61,6 +67,7 @@ public class UtilisateurController {
                 return "Joueur introuvable";
             accesEquipe.verifier(joueur.get().getEquipe());
             u.setJoueur(joueur.get());
+            u.setEquipe(joueur.get().getEquipe());
         }
         utilisateurRepository.save(u);
         return "Saved";

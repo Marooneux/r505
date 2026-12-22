@@ -37,11 +37,12 @@ public class StatistiqueController {
 
     // Bilan des matchs joués (ceux qui ont un résultat)
     @GetMapping(path = "/equipe")
-    public @ResponseBody Map<String, Object> getStatistiquesEquipe() {
-        Integer equipeId = accesEquipe.getEquipe().getId();
-        long victoires = rencontreRepository.countByEquipeIdAndResultat(equipeId, Resultat.VICTOIRE);
-        long defaites = rencontreRepository.countByEquipeIdAndResultat(equipeId, Resultat.DEFAITE);
-        long nuls = rencontreRepository.countByEquipeIdAndResultat(equipeId, Resultat.MATCH_NUL);
+    public @ResponseBody Map<String, Object> getStatistiquesEquipe(
+            @RequestParam(required = false) Integer equipeId) {
+        int id = accesEquipe.choisirObligatoire(equipeId).getId();
+        long victoires = rencontreRepository.countByEquipeIdAndResultat(id, Resultat.VICTOIRE);
+        long defaites = rencontreRepository.countByEquipeIdAndResultat(id, Resultat.DEFAITE);
+        long nuls = rencontreRepository.countByEquipeIdAndResultat(id, Resultat.MATCH_NUL);
         long total = victoires + defaites + nuls;
 
         // LinkedHashMap pour garder l'ordre des champs dans le JSON

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.iut_tlse3.r505.model.Commentaire;
+import com.iut_tlse3.r505.model.Equipe;
 import com.iut_tlse3.r505.model.Joueur;
 import com.iut_tlse3.r505.model.Rencontre;
 import com.iut_tlse3.r505.model.enums.Resultat;
@@ -58,9 +59,12 @@ public class CommentaireController {
     }
 
     @GetMapping(path = "/all")
-    public @ResponseBody Iterable<Commentaire> getAllCommentaires() {
+    public @ResponseBody Iterable<Commentaire> getAllCommentaires(@RequestParam(required = false) Integer equipeId) {
         // This returns a JSON or XML with the users
-        return commentaireRepository.findByJoueurEquipeId(accesEquipe.getEquipe().getId());
+        Equipe equipe = accesEquipe.choisir(equipeId);
+        if (equipe == null)
+            return commentaireRepository.findAll();
+        return commentaireRepository.findByJoueurEquipeId(equipe.getId());
     }
 
     @GetMapping(path = "/findById")

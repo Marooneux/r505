@@ -57,6 +57,10 @@ public class ParticipationController {
             return "Rencontre introuvable";
         accesEquipe.verifier(rencontre.get().getEquipe());
 
+        // Peut arriver avec un modérateur, qui a accès à toutes les équipes
+        if (!joueur.get().getEquipe().getId().equals(rencontre.get().getEquipe().getId()))
+            return "Le joueur et la rencontre ne sont pas de la même équipe";
+
         if (participationRepository.existsByJoueurIdAndRencontreId(joueurId, rencontreId))
             return "Joueur déjà sur la feuille de match";
 
