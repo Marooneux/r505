@@ -51,8 +51,23 @@ public class RencontreController {
         r.setNomEquipeAdverse(nomEquipeAdverse);
         r.setDomicile(domicile);
         r.setLieuRencontre(lieuRencontre);
+
+        String erreur = verifierRencontre(r);
+        if (erreur != null)
+            return erreur;
+
         rencontreRepository.save(r);
         return "Saved";
+    }
+
+    // Renvoie un message d'erreur si les infos de la rencontre ne sont pas valides, null sinon
+    private String verifierRencontre(Rencontre r) {
+        if (r.getNomEquipeAdverse().isBlank() || r.getLieuRencontre().isBlank())
+            return "Équipe adverse et lieu obligatoires";
+        // Pas de résultat pour un match qui n'a pas encore eu lieu
+        if (r.getResultat() != null && r.getDateRencontre().isAfter(LocalDate.now()))
+            return "Résultat impossible pour un match à venir";
+        return null;
     }
 
     @GetMapping(path = "/all")
@@ -100,9 +115,9 @@ public class RencontreController {
         if (resultat != null)
             r.setResultat(resultat);
 
-        // Pas de résultat pour un match qui n'a pas encore eu lieu
-        if (r.getResultat() != null && r.getDateRencontre().isAfter(LocalDate.now()))
-            return "Résultat impossible pour un match à venir";
+        String erreur = verifierRencontre(r);
+        if (erreur != null)
+            return erreur;
 
         rencontreRepository.save(r);
         return "Updated";
