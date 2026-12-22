@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.iut_tlse3.r505.model.Equipe;
 import com.iut_tlse3.r505.model.Joueur;
+import com.iut_tlse3.r505.model.Participation;
 import com.iut_tlse3.r505.model.enums.PositionPreferee;
 import com.iut_tlse3.r505.model.enums.Status;
 import com.iut_tlse3.r505.repository.CommentaireRepository;
 import com.iut_tlse3.r505.repository.JoueurRepository;
 import com.iut_tlse3.r505.repository.ParticipationRepository;
+import com.iut_tlse3.r505.repository.RencontreRepository;
 import com.iut_tlse3.r505.repository.UtilisateurRepository;
 import com.iut_tlse3.r505.security.AccesEquipe;
 
@@ -30,15 +32,17 @@ public class JoueurController {
     private final CommentaireRepository commentaireRepository;
     private final ParticipationRepository participationRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final RencontreRepository rencontreRepository;
     private final AccesEquipe accesEquipe;
 
     JoueurController(JoueurRepository joueurRepository, CommentaireRepository commentaireRepository,
             ParticipationRepository participationRepository, UtilisateurRepository utilisateurRepository,
-            AccesEquipe accesEquipe) {
+            RencontreRepository rencontreRepository, AccesEquipe accesEquipe) {
         this.joueurRepository = joueurRepository;
         this.commentaireRepository = commentaireRepository;
         this.participationRepository = participationRepository;
         this.utilisateurRepository = utilisateurRepository;
+        this.rencontreRepository = rencontreRepository;
         this.accesEquipe = accesEquipe;
     }
 
@@ -161,7 +165,12 @@ public class JoueurController {
 
         // On supprime d'abord ses commentaires, participations et comptes, sinon les clés étrangères bloquent la suppression
         commentaireRepository.deleteAll(commentaireRepository.findByJoueurId(id));
-        participationRepository.deleteAll(participationRepository.findByJoueurId(id));
+        for (Participation p : participationRepository.findByJoueurId(id)) {
+            // Les feuilles de match où il était doivent être validées à nouveau
+            p.getRencontre().setFeuilleValidee(false);
+            rencontreRepository.save(p.getRencontre());
+            participationRepository.delete(p);
+        }
         utilisateurRepository.deleteAll(utilisateurRepository.findByJoueurId(id));
         joueurRepository.deleteById(id);
         return "Deleted";

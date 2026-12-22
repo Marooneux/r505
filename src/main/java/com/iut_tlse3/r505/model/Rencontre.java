@@ -29,6 +29,9 @@ public class Rencontre {
     @Enumerated(EnumType.STRING)
     private Resultat resultat;
 
+    // Vrai quand la feuille de match est complète et validée
+    private boolean feuilleValidee;
+
     @ManyToOne
     @JoinColumn(name = "equipe_id")
     private Equipe equipe;
@@ -71,6 +74,14 @@ public class Rencontre {
 
     public void setResultat(Resultat resultat) {
         this.resultat = resultat;
+    }
+
+    public boolean isFeuilleValidee() {
+        return feuilleValidee;
+    }
+
+    public void setFeuilleValidee(boolean feuilleValidee) {
+        this.feuilleValidee = feuilleValidee;
     }
 
     public String getLieuRencontre() {

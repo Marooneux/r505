@@ -69,8 +69,48 @@ public class ParticipationController {
         p.setRencontre(rencontre.get());
         p.setTitulaire(titulaire);
         p.setPoste(poste);
+        if (posteDejaPris(p))
+            return "Il y a déjà un titulaire à ce poste";
+
         participationRepository.save(p);
+        devalider(p.getRencontre());
         return "Saved";
+    }
+
+    // Un seul titulaire par poste
+    private boolean posteDejaPris(Participation p) {
+        if (!p.getTitulaire())
+            return false;
+        for (Participation autre : participationRepository.findByRencontreId(p.getRencontre().getId())) {
+            if (autre.getTitulaire() && autre.getPoste() == p.getPoste() && !autre.getId().equals(p.getId()))
+                return true;
+        }
+        return false;
+    }
+
+    // La feuille de match a changé, il faut la valider à nouveau
+    private void devalider(Rencontre r) {
+        r.setFeuilleValidee(false);
+        rencontreRepository.save(r);
+    }
+
+    // Il faut au minimum un titulaire à chaque poste
+    @PostMapping(path = "/valider")
+    public @ResponseBody String validerFeuille(@RequestParam int rencontreId) {
+        Optional<Rencontre> rencontre = rencontreRepository.findById(rencontreId);
+        if (rencontre.isEmpty())
+            return "Rencontre introuvable";
+        Rencontre r = rencontre.get();
+        accesEquipe.verifier(r.getEquipe());
+
+        for (PositionPreferee poste : PositionPreferee.values()) {
+            if (!participationRepository.existsByRencontreIdAndPosteAndTitulaireTrue(rencontreId, poste))
+                return "Il manque un titulaire au poste " + poste;
+        }
+
+        r.setFeuilleValidee(true);
+        rencontreRepository.save(r);
+        return "Validated";
     }
 
     // Feuille de match d'une rencontre
@@ -97,6 +137,8 @@ public class ParticipationController {
             p.setTitulaire(titulaire);
         if (poste != null)
             p.setPoste(poste);
+        if (posteDejaPris(p))
+            return "Il y a déjà un titulaire à ce poste";
         if (note != null) {
             if (note < 1 || note > 5)
                 return "La note doit être entre 1 et 5";
@@ -105,13 +147,20 @@ public class ParticipationController {
             p.setNote(note);
         }
         participationRepository.save(p);
+        if (titulaire != null || poste != null)
+            devalider(p.getRencontre());
         return "Updated";
     }
 
     @GetMapping(path = "/deleteById")
     public @ResponseBody Object deleteParticipationById(@RequestParam int id) {
-        participationRepository.findById(id).ifPresent(p -> accesEquipe.verifier(p.getRencontre().getEquipe()));
+        Optional<Participation> participation = participationRepository.findById(id);
+        if (participation.isEmpty())
+            return "Participation introuvable";
+        Rencontre r = participation.get().getRencontre();
+        accesEquipe.verifier(r.getEquipe());
         participationRepository.deleteById(id);
+        devalider(r);
         return "Deleted";
     }
 }
